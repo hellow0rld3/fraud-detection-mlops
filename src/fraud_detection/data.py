@@ -20,6 +20,6 @@ def load_raw(path: Path = RAW_DATA_PATH) -> pd.DataFrame:
 def split_by_time(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     splits = {}
     for name, (start, end) in SPLITS.items():
-        mask = (df[TIME_COLUMN] >= pd.Timestamp(start)) and (df[TIME_COLUMN] < pd.Timestamp(end))
+        mask = (df[TIME_COLUMN] >= pd.Timestamp(start)) & (df[TIME_COLUMN] < pd.Timestamp(end))
         splits[name] = df[mask].reset_index(drop=True)
     return splits
