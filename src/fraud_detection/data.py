@@ -23,3 +23,8 @@ def split_by_time(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         mask = (df[TIME_COLUMN] >= pd.Timestamp(start)) & (df[TIME_COLUMN] < pd.Timestamp(end))
         splits[name] = df[mask].reset_index(drop=True)
     return splits
+
+def filter_period(df: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+    mask = (df[TIME_COLUMN] >= pd.Timestamp(start)) & (df[TIME_COLUMN] < pd.Timestamp(end))
+    return df[mask].reset_index(drop=True)
+
