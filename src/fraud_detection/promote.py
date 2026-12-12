@@ -13,6 +13,7 @@ from fraud_detection.features import TARGET, build_features
 MODEL_NAME = "fraud-detection"
 ALIAS = "champion"
 
+MIN_IMPROVEMENT = 0.005
 
 def promote(run_id: str) -> bool:
     client = MlflowClient()
@@ -32,7 +33,7 @@ def promote(run_id: str) -> bool:
     champion_pr_auc = average_precision_score(val_df[TARGET], champion.predict_proba(build_features(val_df))[:, 1])
 
     print(f"challenger PR-AUC {challenger_pr_auc:.4f}, {ALIAS} PR-AUC {champion_pr_auc:.4f}")
-    if challenger_pr_auc <= champion_pr_auc:
+    if challenger_pr_auc <= champion_pr_auc + MIN_IMPROVEMENT:
         return False
 
     client.set_registered_model_alias(MODEL_NAME, ALIAS, version.version)
