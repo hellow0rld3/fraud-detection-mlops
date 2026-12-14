@@ -22,15 +22,14 @@ def decode(event: dict) -> list[dict]:
     return [json.loads(base64.b64decode(record["kinesis"]["data"])) for record in event["Records"]]
 
 
-def score(transactions: list[dict], model: Pipeline, serving: dict) -> list[dict]:
+def score(transactions: list[dict], model: Pipeline, serving: dict) -> pd.DataFrame:
     df = pd.DataFrame(transactions)
-    scores = model.predict_proba(build_features(df))[:, 1]
-    return [
-        {
-            "trans_num": trans_num,
-            "fraud_score": float(s),
-            "flagged": bool(s >= serving["threshold"]),
-            "model_version": serving["model_version"],
-        }
-        for trans_num, s in zip(df["trans_num"], scores)
-    ]
+    features = build_features(df)
+    scores = model.predict_proba(features)[:, 1]
+    return features.assign(
+        trans_num=df["trans_num"],
+        trans_date_trans_time=df["trans_date_trans_time"],
+        fraud_score=scores,
+        flagged=scores >= serving["threshold"],
+        model_version=serving["model_version"],
+    )
